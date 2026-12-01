@@ -1,0 +1,49 @@
+<main id="main">
+  <div class="scene-scroll" id="cover">
+    <section class="scene" aria-labelledby="cover-title">
+      <canvas class="entry-pixels" aria-hidden="true"></canvas>
+      <div class="scene-inner">
+        <div class="mast">
+          <div class="mast-label"><span class="signal-bars" aria-hidden="true"></span><span lang="en">PERSONAL JOURNAL</span></div>
+          <h1 id="cover-title" lang="en">Breeze<span>.</span></h1>
+        </div>
+        <div class="side-marker" aria-hidden="true"><span class="rec-dot"></span><span class="side-text">SIDE A</span><span class="stereo">STEREO</span></div>
+        <div class="cover-copy">
+          <h2>代码、设计与日常。</h2>
+          <p>一份个人手记，收录编程笔记、视觉实验，<br class="desktop-break">以及学习途中值得留下的发现。</p>
+          <a class="cover-button" href="#archive"><span class="play-symbol" aria-hidden="true"></span>浏览文章</a>
+        </div>
+        <figure class="tape-rig" aria-label="一盘印有 Breeze 字样的蓝白网点磁带">
+          <div class="instrument" aria-hidden="true"><b></b><b></b><b></b><b></b><span class="tick-x"></span><span class="tick-y"></span></div>
+          <div class="tape-float"><img class="main-tape" src="assets/cassette-a.webp" alt="" fetchpriority="high" width="1290" height="960" decoding="async"></div>
+          <figcaption><span class="figure-line"></span><span lang="en">A / FIELD RECORDINGS</span></figcaption>
+        </figure>
+        <div class="night-gallery" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <img class="night-tape nt-back" src="assets/cassette-c.webp" alt="" decoding="async">
+          <img class="night-tape nt-front" src="assets/cassette-b.webp" alt="" decoding="async">
+          <img class="night-tape nt-low" src="assets/cassette-c.webp" alt="" decoding="async">
+          <div class="memory-frame"><img src="assets/$feature_art" alt=""><i></i><i></i></div>
+        </div>
+        <div class="night-copy" inert aria-hidden="true">
+          <div class="night-kicker" lang="en">B-SIDE / NOW READING</div>
+          <h2>翻到 B 面。</h2><p>$feature_caption</p>
+          <a class="night-link" href="$feature_url"><span class="play-symbol" aria-hidden="true"></span>$feature_title</a>
+        </div>
+        <div class="transport">
+          <div class="transport-side"><span class="reel-icon" aria-hidden="true"></span><span class="transport-text">A 面 · 开场</span></div>
+          <div class="track" aria-hidden="true"><span></span></div>
+          <a class="scroll-cue" href="#archive"><span class="mouse-icon" aria-hidden="true"></span><span>向下滚动</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="archive" id="archive" aria-labelledby="archive-title">
+    <div class="archive-inner">
+      <div class="section-kicker"><span class="signal-bars" aria-hidden="true"></span><span lang="en">TAPE INDEX</span><span class="kicker-rule"></span><span>B 面</span></div>
+      <div class="archive-head"><h2 id="archive-title">文章归档<sup>$count</sup></h2><div class="filter-list" role="group" aria-label="按分类筛选文章">$filters</div></div>
+      <div class="entries">$rows</div>
+      <p class="sr-only" id="filter-status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
