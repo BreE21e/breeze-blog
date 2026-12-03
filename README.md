@@ -36,11 +36,11 @@ git push origin main
 
 ~~~markdown
 ---
-title: 我的第一篇学习笔记
-date: 2026-12-02
-category: 学习
-summary: 用一个小例子记录今天弄懂的问题。
+title: 我的学习笔记
+cover: uploads/notes-cover.jpg
+preview: uploads/notes-preview.webp
 ---
+
 
 ## 今天的问题
 
