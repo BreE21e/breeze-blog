@@ -21,6 +21,12 @@ function Render([string]$name, [hashtable]$values) {
     })
 }
 
+function Note-Image([IO.FileInfo]$file, [string]$art, [string]$field) {
+    if ([IO.Path]::IsPathRooted($art) -or $art -match '(^|[/\\])\.\.([/\\]|$)') { throw "$($file.Name): $field must be inside assets/" }
+    if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $root 'assets') $art) -PathType Leaf)) { throw "$($file.Name): assets/$art does not exist" }
+    return (($art -split '[/\\]' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
+}
+
 function Get-Note([IO.FileInfo]$file) {
     $raw = [IO.File]::ReadAllText($file.FullName).Replace([string][char]13, '')
     $front = [regex]::Match($raw, '(?s)\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)')
@@ -51,9 +57,9 @@ function Get-Note([IO.FileInfo]$file) {
         catch { throw "$($file.Name): use yyyy-MM-dd for the date" }
     }
     $art = if ($meta.cover) { $meta.cover } else { 'halftone.webp' }
-    if ([IO.Path]::IsPathRooted($art) -or $art -match '(^|[/\\])\.\.([/\\]|$)') { throw "$($file.Name): cover must be inside assets/" }
-    if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $root 'assets') $art) -PathType Leaf)) { throw "$($file.Name): assets/$art does not exist" }
-    $encodedArt = (($art -split '[/\\]' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
+
+    $encodedArt = Note-Image $file $art 'cover'
+    $previewArt = if ($meta.preview) { Note-Image $file $meta.preview 'preview' } else { $encodedArt }
     $htmlBody = (ConvertFrom-Markdown -InputObject $body).Html
     $plain = [Net.WebUtility]::HtmlDecode(([regex]::Replace($htmlBody, '<[^>]+>', ' ')))
     $plain = [regex]::Replace($plain, '\s+', ' ').Trim()
@@ -62,7 +68,7 @@ function Get-Note([IO.FileInfo]$file) {
     $minutes = [Math]::Max(1,[int][Math]::Ceiling(($plain -replace '\s','').Length / 320))
     [pscustomobject]@{
         slug=$file.BaseName; url=('posts/' + [uri]::EscapeDataString($file.BaseName) + '.html')
-        title=$title; date=$date; summary=$summary; art=$encodedArt; alt=$meta.cover_alt; minutes=$minutes
+        title=$title; date=$date; summary=$summary; art=$encodedArt; preview=$previewArt; alt=$meta.cover_alt; minutes=$minutes
         category=if ($meta.category) { $meta.category } else { '随笔' }
         body=$htmlBody
     }
@@ -72,11 +78,13 @@ function Frame([string]$kind, [string]$prefix, [string]$title, [string]$descript
     $icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
     Render 'base' @{
         path=$prefix; page=$kind; title=(Html $title); description=(Html $description); main=$main
-        home=($prefix + 'index.html'); archive=if ($kind -eq 'home') { '#archive' } else { $prefix + 'index.html#archive' }
+        home=($prefix + 'index.html'); archive=($prefix + 'archive.html')
+        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
         home_current=if ($kind -eq 'home') { 'aria-current="page"' } else { '' }
+        archive_current=if ($kind -eq 'archive') { 'aria-current="page"' } else { '' }
         about_current=if ($kind -eq 'about') { 'aria-current="page"' } else { '' }
         search_icon=$icon
-        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/cassette-a.webp" type="image/webp">' } else { '' }
+        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
     }
 }
 
@@ -103,7 +111,6 @@ try {
     $notes = if ($isDemo) { Get-ChildItem -LiteralPath (Join-Path $root 'examples') -File -Filter '*.md' | ForEach-Object { Get-Note $_ } } else { $realNotes }
     $notes = @($notes | Sort-Object @{Expression='date';Descending=$true}, @{Expression='slug';Descending=$false})
     if (-not $notes.Count) { throw 'Add a Markdown post to content/ or examples/' }
-    $lead = $notes[0]
     $prefixLabel = if ($isDemo) { '示例 · ' } else { '' }
     $rows = foreach ($n in $notes) {
         $image = '<img class="entry-thumb" src="assets/{0}" alt="" loading="lazy" width="220" height="130">' -f (Html $n.art)
@@ -112,13 +119,14 @@ try {
     }
     $filters = @('<button class="filter" type="button" data-filter="" aria-pressed="true">全部</button>')
     $filters += @($notes.category | Select-Object -Unique | ForEach-Object { '<button class="filter" type="button" data-filter="{0}" aria-pressed="false">{0}</button>' -f (Html $_) })
-    $homeMarkup = Render 'home' @{
+    $archiveMarkup = Render 'archive' @{
         count=('{0:D2}' -f $notes.Count); rows=($rows -join [Environment]::NewLine); filters=($filters -join '')
-        feature_url=(Html $lead.url); feature_title=(Html $lead.title); feature_art=(Html $lead.art)
-        feature_caption=if ($isDemo) { '从这一篇示例手记开始。' } else { '从最新的一篇手记开始。' }
     }
-    Write-Page (Join-Path $stage 'index.html') (Frame 'home' '' '听风手记 · Breeze' '记录代码、设计、声音和学习的中文个人博客。' $homeMarkup)
-    Write-Page (Join-Path $stage 'about.html') (Frame 'about' '' '关于 · 听风手记' '关于听风手记和它的蓝白磁带。' (Render 'about' @{}))
+    $homeMarkup = Render 'home' @{ archive_markup=$archiveMarkup }
+    $archivePage = '<main id="main">' + $archiveMarkup + '</main>'
+    Write-Page (Join-Path $stage 'archive.html') (Frame 'archive' '' '文章归档 · BreE2e手记' '按分类浏览全部文章。' $archivePage)
+    Write-Page (Join-Path $stage 'index.html') (Frame 'home' '' 'BreE2e手记' '记录学习过程、心得与反思的中文个人博客。' $homeMarkup)
+    Write-Page (Join-Path $stage 'about.html') (Frame 'about' '' '关于 · BreE2e手记' '关于 BreE2e 的中文个人博客。' (Render 'about' @{}))
     for ($i=0; $i -lt $notes.Count; $i++) {
         $n=$notes[$i]
         $sections = @([regex]::Matches($n.body, '(?is)<h2\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</h2>') | ForEach-Object {
@@ -138,11 +146,13 @@ try {
             post_title=(Html $n.title); category=($prefixLabel + (Html $n.category)); date=$n.date; pretty_date=$n.date.Replace('-','.')
             summary=(Html $n.summary); minutes=$n.minutes; art=(Html $n.art); art_alt=(Html $n.alt); toc=$toc; pagination=($links -join ''); body=$n.body
         }
-        Write-Page (Join-Path $stage "posts/$($n.slug).html") (Frame 'post' '../' ($n.title + ' · 听风手记') $n.summary $main)
+        Write-Page (Join-Path $stage "posts/$($n.slug).html") (Frame 'post' '../' ($n.title + ' · BreE2e手记') $n.summary $main)
     }
-    $catalog = @($notes | Select-Object title,summary,category,url)
+    $catalog = @($notes | Select-Object title,summary,category,url,art,preview,date)
     $json = ConvertTo-Json -InputObject $catalog -Compress -Depth 3 -EscapeHandling EscapeHtml
-    Write-Page (Join-Path $stage 'assets/catalog.js') ('window.BREEZE_CATALOG = ' + $json + ';')
+    # The tape gallery only contains published content. Search and archive keep their example fallback.
+    $tapes = if ($isDemo) { '[]' } else { 'window.BREEZE_CATALOG' }
+    Write-Page (Join-Path $stage 'assets/catalog.js') ('window.BREEZE_CATALOG = ' + $json + ';' + [Environment]::NewLine + 'window.BREE2E_TAPES = ' + $tapes + ';')
     Write-Page (Join-Path $stage '.nojekyll') ''
     if (Test-Path -LiteralPath $destination) { Move-Item -LiteralPath $destination -Destination $backup }
     try { Move-Item -LiteralPath $stage -Destination $destination }

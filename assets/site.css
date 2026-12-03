@@ -230,3 +230,5 @@ html:not(.js) .filter-list, html:not(.js) .search-open { display: none; }
   .cover-copy { bottom: 10%; }
   .cover-copy p { margin-top: 5px; }
 }
+html[data-page="archive"], .page-archive {background:var(--night);}
+.page-archive #main {min-height:calc(100svh - var(--header) - 80px);background:var(--night);}

@@ -1,0 +1,13 @@
+@media (prefers-reduced-motion:no-preference) {
+  .read-intro .post-intro h1 { animation:reading-title .66s cubic-bezier(.2,.74,.18,1) both; }
+  .read-intro:not(.lines-ready) :is(.intro-deck,.byline,.reading-main .prose), [data-lines="waiting"] { opacity:0; }
+  [data-lines="showing"] { mask-repeat:no-repeat; mask-size:100% 100%; mask-origin:border-box; }
+}
+@keyframes reading-title {
+  from { clip-path:inset(-.1em 100% -.1em 0); transform:translateX(-.12em); opacity:.15; }
+  to { clip-path:inset(-.1em -.02em -.1em -.02em); transform:none; opacity:1; }
+}
+.prose pre>code { display:block; }
+@media print, (prefers-reduced-motion:reduce) {
+  .read-intro .post-intro h1, [data-lines] { animation:none!important; mask-image:none!important; opacity:1!important; transform:none!important; }
+}

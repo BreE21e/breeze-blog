@@ -6,21 +6,41 @@
   <meta name="theme-color" content="#f7f8f5">
   <title>$title</title>
   <meta name="description" content="$description">
+  <script>
+    (() => {
+      const root=document.documentElement;
+      if (root.dataset.page==="archive") root.classList.add("head-dark");
+      if (root.dataset.page==="post" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("read-intro");
+        setTimeout(()=>{if(!root.classList.contains("lines-ready"))root.classList.remove("read-intro");},1800);
+      }
+      if (root.dataset.page==="home") {
+        const back=performance.getEntriesByType("navigation")[0]?.type==="back_forward";
+        const anchor=location.hash==="#archive" ? "archive" : location.hash==="#tape-gallery" ? "tapes" : "";
+        const view=(back && history.state?.journalReturn?.view) || anchor;
+        if (view==="archive" || view==="tapes") {
+          root.dataset.arrival=view;root.classList.add("head-dark");
+          setTimeout(()=>{delete root.dataset.arrival;},2800);
+        }
+      }
+    })();
+  </script>
   <link rel="icon" href="${path}assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${path}assets/site.css">
   $preload
   <script src="${path}assets/catalog.js" defer></script>
   <script src="${path}assets/site.js" defer></script>
+  $home_scripts
 </head>
 <body class="page-$page">
   <a class="skip-link" href="#main">跳到内容</a>
   <header class="site-head">
     <div class="head-inner">
-      <a class="brand" href="$home" aria-label="听风手记首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>听风手记</span></a>
+      <a class="brand" href="$home" aria-label="BreE2e手记首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>BreE2e手记</span></a>
       <div class="head-right">
         <nav class="primary-nav" aria-label="主导航">
           <a class="nav-home" href="$home" $home_current>首页</a>
-          <a class="nav-archive" href="$archive">文章归档</a>
+          <a class="nav-archive" href="$archive" $archive_current>文章归档</a>
           <a class="nav-about" href="${path}about.html" $about_current>关于</a>
         </nav>
         <button class="search-open" type="button" aria-label="搜索文章" aria-haspopup="dialog">$search_icon<span>搜索</span><kbd>⌘ K</kbd></button>
@@ -28,7 +48,7 @@
     </div>
   </header>
   $main
-  <footer class="site-footer"><div><a class="footer-brand" href="$home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>听风手记</a><span class="footer-en" lang="en">Breeze Journal</span></div><a class="to-top" href="#main">回到顶部</a></footer>
+  <footer class="site-footer"><div><a class="footer-brand" href="$home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>BreE2e手记</a><span class="footer-en" lang="en">BreE2e Journal</span></div><a class="to-top" href="#main">回到顶部</a></footer>
   <dialog class="search-dialog" aria-labelledby="search-heading">
     <div class="search-top"><h2 id="search-heading">搜索文章</h2><button class="close-search" type="button" aria-label="关闭搜索">×</button></div>
     <label class="search-field">$search_icon<input id="search-input" type="search" placeholder="输入标题、分类或关键词" aria-label="搜索关键词" autocomplete="off"></label>

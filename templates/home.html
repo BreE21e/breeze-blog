@@ -1,49 +1,49 @@
 <main id="main">
-  <div class="scene-scroll" id="cover">
-    <section class="scene" aria-labelledby="cover-title">
-      <canvas class="entry-pixels" aria-hidden="true"></canvas>
-      <div class="scene-inner">
-        <div class="mast">
-          <div class="mast-label"><span class="signal-bars" aria-hidden="true"></span><span lang="en">PERSONAL JOURNAL</span></div>
-          <h1 id="cover-title" lang="en">Breeze<span>.</span></h1>
+  <div class="motion-run" id="cover">
+    <div class="motion-screen">
+      <section class="cover-sheet" aria-labelledby="cover-title">
+        <div class="paper-sky" aria-hidden="true"></div>
+        <canvas class="pixel-curtain" aria-hidden="true" hidden></canvas>
+        <div class="summit-grid" aria-hidden="true"><i class="measure l"></i><i class="measure r"></i><i class="raster r-one"></i><i class="raster r-two"></i></div>
+        <figure class="summit-figure"><img src="assets/summit-screen.webp" alt="明暗网点构成的雪山山峰" width="1668" height="900" fetchpriority="high"></figure>
+        <div class="nameplate">
+          <i class="plate-corners" aria-hidden="true"></i>
+          <div class="name-kicker"><i aria-hidden="true"></i><span class="reveal-window"><span class="lift personal" lang="en">PERSONAL JOURNAL</span></span></div>
+          <h1 id="cover-title" lang="en" aria-label="BreE2e"><span class="letter" style="--i:0">B</span><span class="letter" style="--i:1">r</span><span class="letter" style="--i:2">e</span><span class="letter" style="--i:3">E</span><span class="letter" style="--i:4">2</span><span class="letter" style="--i:5">e</span></h1>
         </div>
-        <div class="side-marker" aria-hidden="true"><span class="rec-dot"></span><span class="side-text">SIDE A</span><span class="stereo">STEREO</span></div>
-        <div class="cover-copy">
-          <h2>代码、设计与日常。</h2>
-          <p>一份个人手记，收录编程笔记、视觉实验，<br class="desktop-break">以及学习途中值得留下的发现。</p>
-          <a class="cover-button" href="#archive"><span class="play-symbol" aria-hidden="true"></span>浏览文章</a>
+        <div class="summit-note">
+          <i class="note-guide" aria-hidden="true"></i>
+          <h2 class="reveal-window"><span class="lift note-title">学习、心得与反思</span></h2>
+          <p class="reveal-window"><span class="lift note-text">记下今天想通的问题，也留下走过的弯路。<br>过一阵再读，看看自己的想法变了多少。</span></p>
         </div>
-        <figure class="tape-rig" aria-label="一盘印有 Breeze 字样的蓝白网点磁带">
-          <div class="instrument" aria-hidden="true"><b></b><b></b><b></b><b></b><span class="tick-x"></span><span class="tick-y"></span></div>
-          <div class="tape-float"><img class="main-tape" src="assets/cassette-a.webp" alt="" fetchpriority="high" width="1290" height="960" decoding="async"></div>
-          <figcaption><span class="figure-line"></span><span lang="en">A / FIELD RECORDINGS</span></figcaption>
-        </figure>
-        <div class="night-gallery" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <img class="night-tape nt-back" src="assets/cassette-c.webp" alt="" decoding="async">
-          <img class="night-tape nt-front" src="assets/cassette-b.webp" alt="" decoding="async">
-          <img class="night-tape nt-low" src="assets/cassette-c.webp" alt="" decoding="async">
-          <div class="memory-frame"><img src="assets/$feature_art" alt=""><i></i><i></i></div>
+        <div class="summit-action"><i class="action-guide" aria-hidden="true"></i><div class="reveal-window"><a class="index-link lift" href="#archive"><span class="index-symbol" aria-hidden="true"></span>浏览文章</a></div></div>
+        <div class="cover-bottom"><a class="enter-tapes" href="#archive"><i class="scroll-glyph" aria-hidden="true"></i>向下滚动</a></div>
+      </section>
+
+      <section class="tape-space" aria-labelledby="tape-heading" hidden>
+        <div class="tape-environment">
+          <div class="orbit-lines" aria-hidden="true"><i></i><i></i></div>
+          <canvas class="tape-canvas" aria-hidden="true"></canvas>
+          <div class="tape-hits" role="group" aria-label="选择文章磁带"></div>
         </div>
-        <div class="night-copy" inert aria-hidden="true">
-          <div class="night-kicker" lang="en">B-SIDE / NOW READING</div>
-          <h2>翻到 B 面。</h2><p>$feature_caption</p>
-          <a class="night-link" href="$feature_url"><span class="play-symbol" aria-hidden="true"></span>$feature_title</a>
+        <div class="deck-heading"><span class="deck-rule" aria-hidden="true"></span><h2 id="tape-heading">文章磁带</h2></div>
+        <div class="deck-count" aria-live="polite"></div>
+        <div class="deck-bar">
+          <div class="deck-hint"><i class="drag-glyph" aria-hidden="true"></i><span>拖动旋转 · 点击预览</span></div>
+          <div class="deck-controls"><div class="deck-stepper" hidden><button class="tape-prev" type="button" aria-label="上一盘磁带">上一盘</button><button class="tape-next" type="button" aria-label="下一盘磁带">下一盘</button></div><button type="button" class="sound-toggle" aria-pressed="true" aria-label="点击音效"><i class="sound-glyph" aria-hidden="true"></i><span>声音开</span></button><a href="#archive">文章目录</a></div>
         </div>
-        <div class="transport">
-          <div class="transport-side"><span class="reel-icon" aria-hidden="true"></span><span class="transport-text">A 面 · 开场</span></div>
-          <div class="track" aria-hidden="true"><span></span></div>
-          <a class="scroll-cue" href="#archive"><span class="mouse-icon" aria-hidden="true"></span><span>向下滚动</span></a>
-        </div>
-      </div>
-    </section>
-  </div>
-  <section class="archive" id="archive" aria-labelledby="archive-title">
-    <div class="archive-inner">
-      <div class="section-kicker"><span class="signal-bars" aria-hidden="true"></span><span lang="en">TAPE INDEX</span><span class="kicker-rule"></span><span>B 面</span></div>
-      <div class="archive-head"><h2 id="archive-title">文章归档<sup>$count</sup></h2><div class="filter-list" role="group" aria-label="按分类筛选文章">$filters</div></div>
-      <div class="entries">$rows</div>
-      <p class="sr-only" id="filter-status" aria-live="polite"></p>
+      </section>
     </div>
-  </section>
+    <span class="gallery-anchor" id="tape-gallery" aria-hidden="true"></span>
+  </div>
+
+  <dialog class="tape-preview" aria-labelledby="preview-title">
+    <div class="preview-shell">
+      <div class="preview-visual" aria-hidden="true"><img class="preview-image" alt="" decoding="async"><i></i><i></i></div>
+      <div class="preview-content"><div class="preview-meta"><span class="preview-category"></span><span class="preview-date"></span></div><h2 id="preview-title"></h2><p class="preview-summary"></p><a class="preview-read" href="#archive"><span class="play-symbol" aria-hidden="true"></span>阅读全文</a></div>
+      <button class="preview-close" type="button" aria-label="关闭文章预览" autofocus>×</button>
+    </div>
+  </dialog>
+
+  $archive_markup
 </main>
