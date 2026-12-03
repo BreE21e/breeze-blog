@@ -4,6 +4,7 @@ date: 2026-12-03
 category: web学习
 cover: uploads/sql-lab/1.jpg
 preview: uploads/sql-lab/1.jpg
+summary: 记录我第一次练习 SQL-Labs 的过程 整理环境搭建时遇到的问题 以及自己是怎么一步步弄懂的
 ---
 ## 1. 准备环境
 
