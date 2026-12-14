@@ -1,8 +1,9 @@
 <main id="main" class="stage">
   <div class="sea" aria-hidden="true">
-    <video class="tide" muted loop playsinline disablepictureinpicture preload="none" poster="assets/tide.jpg" src="assets/tide.mp4"></video>
-    <video class="dive-film" hidden muted playsinline disablepictureinpicture preload="none" src="assets/dive.mp4"></video>
+    <video class="tide" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" poster="assets/tide.jpg" data-src="assets/tide.mp4" data-mobile="assets/tide-mobile.mp4"></video>
+    <video class="dive-film" hidden muted playsinline webkit-playsinline disablepictureinpicture preload="none" data-src="assets/dive.mp4" data-mobile="assets/dive-mobile.mp4"></video>
   </div>
+  <button class="resume-video" type="button" hidden>轻触播放动画</button>
   <div class="foam" aria-hidden="true"></div>
   <div class="profile">
     <h1 lang="en">BreE2e</h1>

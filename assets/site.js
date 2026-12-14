@@ -98,13 +98,31 @@
     });
 
     if (doc.dataset.page === "about") return;
-    const poster = new Image();
-    function warmPoster() {
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches ? "tide.jpg" : "dive.jpg";
-      poster.src = new URL("assets/" + still, about.href).href;
+    const revision = new URL(document.currentScript.src).search;
+    let warmed = false;
+    function warmAbout() {
+      if (warmed || navigator.connection?.saveData) return;
+      warmed = true;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const poster = new Image();
+      poster.src = new URL(still ? "assets/tide.jpg" : "assets/dive.jpg", about.href).href;
+      if (location.protocol === "file:") return;
+
+      const files = ["assets/about.css", "assets/about.js"];
+      if (!still) {
+        files.push(doc.classList.contains("compact-video") ? "assets/dive-mobile.mp4" : "assets/dive.mp4");
+      }
+      for (const href of [about.href, ...files.map(file => new URL(file + revision, about.href).href)]) {
+        const hint = document.createElement("link");
+        hint.rel = "prefetch";
+        hint.href = href;
+        document.head.append(hint);
+      }
     }
-    about.addEventListener("pointerenter", warmPoster, { once: true });
-    about.addEventListener("focus", warmPoster, { once: true });
+    about.addEventListener("pointerenter", warmAbout, { once: true });
+    about.addEventListener("focus", warmAbout, { once: true });
+    about.addEventListener("pointerdown", warmAbout, { once: true });
+    toggle.addEventListener("click", warmAbout, { once: true });
   }
 
   setupNavigation();

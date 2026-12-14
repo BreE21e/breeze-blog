@@ -50,7 +50,7 @@
   });
   stage.addEventListener('pointerleave', () => pan(0, 0));
   stage.addEventListener('click', event => {
-    if (reduceMotion.matches || event.target.closest('header, h1, span, a') || foam.childElementCount > 52) return;
+    if (reduceMotion.matches || event.target.closest('header, h1, span, a, button') || foam.childElementCount > 52) return;
     const x = event.clientX / innerWidth * 100;
     for (let i = 0; i < 5; i++) {
       const dot = bubble(x + Math.random() * 3 - 1.5, 4 + Math.random() * 10, 6 + Math.random() * 3, i * .11);
@@ -62,111 +62,123 @@
   });
 
   const root = document.documentElement;
-  // Reveal the text as the bubbles clear, relative to the actual video frame.
-  const revealAt = .3;
-  // The entry clip ends on frame 119 of the 120 fps loop. Only the first
-  // handoff starts at frame 120. Subsequent repetitions use the whole loop.
-  const loopEntryTime = 1;
-  let entering = Boolean(root.dataset.dive);
-  let waitTimer;
+  const resume = document.querySelector('.resume-video');
+  let compact = root.classList.contains('compact-video');
+  let active = dive;
+  let revealTimer;
 
   function revealProfile() {
+    clearTimeout(revealTimer);
     delete root.dataset.dive;
   }
 
-  function showLoop() {
+  function loadSource(video) {
+    if (video.src && !video.error) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = compact ? video.dataset.mobile : video.dataset.src;
+  }
+
+  // Desktop ends on loop frame 119 at 120 fps. The mobile loop is already
+  // cut at this seam so a phone never has to seek before its first frame.
+  film.addEventListener('loadedmetadata', () => {
+    if (!compact) film.currentTime = 1;
+  });
+
+  function onFrame(time) {
+    if (active !== dive) return;
+    if (time >= .3 && root.dataset.dive) revealProfile();
+    // Give the splash exclusive network and decoder time on initial load.
+    if (time >= .7 && !film.src) loadSource(film);
+  }
+
+  function afterSplash(_, info) {
+    onFrame(info.mediaTime);
+    if (active === dive && info.mediaTime < .7) dive.requestVideoFrameCallback(afterSplash);
+  }
+
+  function offerRetry() {
+    revealProfile();
     dive.hidden = true;
+    resume.hidden = false;
   }
 
-  function afterSplash(_, frameInfo) {
-    if (!entering) return;
-    if (frameInfo.mediaTime < revealAt) {
-      dive.requestVideoFrameCallback(afterSplash);
-      return;
-    }
-    revealProfile();
+  function playActive() {
+    if (document.hidden || reduceMotion.matches) return;
+    const video = active;
+    resume.hidden = true;
+    if (video === dive) dive.hidden = false;
+    loadSource(video);
+    video.play().catch(error => {
+      if (document.hidden || reduceMotion.matches || active !== video || error.name === 'AbortError') return;
+      if (!compact && (error.name === 'NotSupportedError' || video.error)) {
+        compact = true;
+        video.removeAttribute('src');
+        if (video === dive) film.removeAttribute('src');
+        playActive();
+        return;
+      }
+      // Low power mode can require a real tap even for muted inline video.
+      offerRetry();
+    });
   }
 
-  function finishDive() {
-    if (!entering) return;
-    entering = false;
-    clearTimeout(waitTimer);
+  // A network error after playback started cannot reject the original play promise.
+  for (const video of [dive, film]) {
+    video.addEventListener('error', () => {
+      if (active === video && !reduceMotion.matches) offerRetry();
+    });
+  }
+
+  function startLoop() {
+    if (active !== dive) return;
     revealProfile();
+    active = film;
     dive.pause();
-    if (!dive.ended || film.error) showLoop();
-    syncBackground();
+    playActive();
   }
 
-  function syncBackground() {
-    if (reduceMotion.matches || document.hidden) {
-      film.pause();
-      dive.pause();
+  dive.addEventListener('timeupdate', () => onFrame(dive.currentTime));
+  dive.addEventListener('ended', startLoop);
+  film.addEventListener('playing', () => {
+    // Hold the last underwater frame until the loop has a frame to show.
+    dive.hidden = true;
+  });
+  resume.addEventListener('click', playActive);
+  document.addEventListener('keydown', event => {
+    if (!root.dataset.dive) return;
+    if (event.key === 'Escape') startLoop();
+    if (event.key === 'Tab') revealProfile();
+  });
+
+  function syncPlayback() {
+    if (document.hidden || reduceMotion.matches) {
+      active.pause();
       cancelAnimationFrame(frame);
       frame = 0;
       if (reduceMotion.matches) {
-        entering = false;
-        clearTimeout(waitTimer);
         revealProfile();
-        showLoop();
+        dive.hidden = true;
+        resume.hidden = true;
         sea.style.transform = '';
       }
       return;
     }
-
-    if (!entering) {
-      if (film.paused) film.play().catch(showLoop);
-    } else if (dive.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-      dive.play().catch(() => {
-        if (!document.hidden) finishDive();
-      });
-    }
+    if (active.paused && resume.hidden) playActive();
   }
 
-  function startAfterPaint() {
-    // Let the first composite finish before advancing the short 120 fps clip.
-    // A busy first paint may span several display refreshes on a cold start.
-    const deadline = performance.now() + 100;
-    function checkFrame(previous) {
-      requestAnimationFrame(now => {
-        if (!entering) return;
-        if (now - previous <= 20 || now >= deadline) syncBackground();
-        else checkFrame(now);
-      });
-    }
-    requestAnimationFrame(checkFrame);
+  if (root.dataset.dive) {
+    root.dataset.dive = 'pending';
+    // A slow connection may delay the profile, never discard the intro.
+    revealTimer = setTimeout(revealProfile, 3500);
   }
-
-  film.addEventListener('playing', showLoop, { once: true });
-  if (entering) {
-    dive.hidden = false;
-    dive.addEventListener('canplay', () => {
-      if (!entering) return;
-      // Cue the matching frame behind the splash, before playback starts.
-      film.addEventListener('loadedmetadata', () => {
-        if (entering || dive.ended) film.currentTime = loopEntryTime;
-      }, { once: true });
-      film.preload = 'auto';
-      film.load();
-      startAfterPaint();
-    }, { once: true });
-    dive.addEventListener('playing', () => {
-      if (!entering) return;
-      clearTimeout(waitTimer);
-      root.dataset.dive = 'splash';
-      if (dive.requestVideoFrameCallback) dive.requestVideoFrameCallback(afterSplash);
-      else setTimeout(revealProfile, revealAt * 1000);
-    }, { once: true });
-    dive.addEventListener('ended', finishDive);
-    dive.addEventListener('error', finishDive);
-    document.addEventListener('keydown', event => {
-      if (root.dataset.dive && (event.key === 'Escape' || event.key === 'Tab')) finishDive();
-    });
-    waitTimer = setTimeout(finishDive, 1200);
-    dive.preload = 'auto';
-    dive.load();
-  } else {
-    syncBackground();
-  }
-  reduceMotion.addEventListener('change', syncBackground);
-  document.addEventListener('visibilitychange', syncBackground);
+  if (dive.requestVideoFrameCallback) dive.requestVideoFrameCallback(afterSplash);
+  reduceMotion.addEventListener('change', syncPlayback);
+  document.addEventListener('visibilitychange', syncPlayback);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncPlayback();
+  });
+  syncPlayback();
 })();

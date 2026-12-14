@@ -41,22 +41,39 @@
   background: #fafafa url("dive.jpg") center / 100% 100% no-repeat;
 }
 [data-dive="loading"] .dive-film { display: block !important; }
+.resume-video {
+  position: absolute;
+  left: 25%;
+  top: 72%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #fff9;
+  border-radius: 2em;
+  color: #fff;
+  background: #001779c9;
+  padding: .75em 1.25em;
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-aspect-ratio: 11/10) {
+  .resume-video { left: 50%; top: calc(var(--surface-height) - 38px) }
+}
 /* Rasterize the text and bubbles before playback, including on browsers
    that skip painting fully transparent layers. */
 [data-dive] :is(.profile, .foam) {
   opacity: .004;
   pointer-events: none;
-  will-change: opacity;
 }
-[data-dive] .profile :is(h1, .role span, .words span, .contacts) {
+.profile :is(h1, .role span, .words span, .contacts) {
   will-change: transform, opacity;
 }
 [data-dive] .profile *, [data-dive] .role::before { animation-play-state: paused; }
-html:not([data-dive]) .page-about .foam {
+.foam {
+  z-index: -1;
+  overflow: hidden;
   animation: surface-in .6s var(--ease) backwards;
 }
-@keyframes surface-in { from { opacity: 0; } }
-.foam { z-index: -1; overflow: hidden }
+[data-dive] .foam { animation-play-state: paused }
+@keyframes surface-in { from { opacity: .004; } }
 .bubble {
   position: absolute;
   border-radius: 50%;
@@ -189,14 +206,14 @@ h1 {
     top: -1%;
     height: calc(var(--surface-height) + 1%);
     width: max(116vw, calc(var(--surface-height) * 1.72));
-    left: min(-10vw, calc(var(--surface-height) * -.16));
+    left: -1%;
   }
   /* Fade just the bottom edge without masking every full video frame. */
   .sea::after {
     content: "";
     position: absolute;
-    inset: 97% 0 0;
-    background: linear-gradient(transparent, #000cb0);
+    inset: 96% 0 -2px;
+    background: linear-gradient(transparent, #000cb0 90%);
   }
   .profile {
     padding: calc(var(--surface-height) + 1.7svh) 0 max(2svh,env(safe-area-inset-bottom));

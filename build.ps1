@@ -76,16 +76,22 @@ function Get-Note([IO.FileInfo]$file) {
 
 function Frame([string]$kind, [string]$prefix, [string]$title, [string]$description, [string]$main) {
     $icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
-    Render 'base' @{
+    $markup = Render 'base' @{
         path=$prefix; page=$kind; title=(Html $title); description=(Html $description); main=$main
         home=($prefix + 'index.html'); archive=($prefix + 'archive.html')
-        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'about') { '<script src="assets/about.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
+        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
         home_current=if ($kind -eq 'home') { 'aria-current="page"' } else { '' }
         archive_current=if ($kind -eq 'archive') { 'aria-current="page"' } else { '' }
         about_current=if ($kind -eq 'about') { 'aria-current="page"' } else { '' }
         search_icon=$icon
-        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'about') { '<link rel="preload" as="image" href="assets/dive.jpg" media="(prefers-reduced-motion: no-preference)"><link rel="stylesheet" href="assets/about.css">' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
+        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'about') { '<link rel="preload" as="image" fetchpriority="high" href="assets/dive.jpg" media="(prefers-reduced-motion: no-preference)"><link rel="stylesheet" href="assets/about.css"><script src="assets/about.js" defer></script>' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
     }
+    if ($env:GITHUB_SHA) {
+        # Keep the page and its scripts, styles and video sources on the same release.
+        $revision = $env:GITHUB_SHA.Substring(0, 12)
+        return $markup -replace '((?:src|href|data-mobile)="(?:\.\./)?assets/[\w-]+\.(?:css|js|mp4))"', ('$1?v=' + $revision + '"')
+    }
+    return $markup
 }
 
 # All generated paths are children of the project root. Build before replacing the previous output.
