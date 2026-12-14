@@ -73,6 +73,41 @@
       }
     });
   }
+
+  function setupNavigation() {
+    const toggle = document.querySelector(".nav-toggle");
+    const nav = document.querySelector(".primary-nav");
+    const about = nav.querySelector(".nav-about");
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+    });
+    function closeMenu(event) {
+      if (!toggle.contains(event.target) && !nav.contains(event.target)) {
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    }
+    nav.addEventListener("click", () => toggle.setAttribute("aria-expanded", "false"));
+    document.addEventListener("click", closeMenu);
+    document.addEventListener("focusin", closeMenu);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+
+    if (doc.dataset.page === "about") return;
+    const poster = new Image();
+    function warmPoster() {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches ? "tide.jpg" : "dive.jpg";
+      poster.src = new URL("assets/" + still, about.href).href;
+    }
+    about.addEventListener("pointerenter", warmPoster, { once: true });
+    about.addEventListener("focus", warmPoster, { once: true });
+  }
+
+  setupNavigation();
   setupFilters();
   setupSearch();
 })();

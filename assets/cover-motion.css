@@ -84,8 +84,6 @@
 .deck-hint { color:#c4c9d4; font-size:.84rem; }.drag-glyph { width:20px; height:12px; border:1px solid #aeb6c7; border-radius:50%; transform:rotate(-21deg); }.drag-glyph::before { content:""; display:block; width:4px; height:4px; background:#e6eaf2; margin:-2px 0 0 10px; border-radius:50%; }
 .deck-controls { gap:17px; }.deck-controls button,.deck-controls a { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:3px 0; background:transparent; border:0; color:#e3e8f2; font-size:.82rem; }
 .deck-controls button:hover,.deck-controls a:hover { color:#a6bfff; }.deck-controls button:disabled { opacity:.3; }
-.sound-glyph { width:16px; height:12px; background:repeating-linear-gradient(to right,currentColor 0 2px,transparent 2px 4px); clip-path:polygon(0 37%,22% 37%,22% 10%,43% 10%,43% 30%,60% 30%,60% 0,82% 0,82% 33%,100% 33%,100% 70%,82% 70%,82% 99%,60% 99%,60% 70%,43% 70%,43% 87%,22% 87%,22% 66%,0 66%); }
-.sound-toggle[aria-pressed="false"] .sound-glyph { opacity:.55; transform:scaleY(.25); }
 
 .tape-preview { position:fixed; width:min(570px,calc(100vw - 38px)); max-height:calc(100svh - 46px); margin:auto; padding:0; border:0; overflow:auto; color:#f4f5f8; background:transparent; }
 .tape-preview::backdrop { background:rgba(3,4,6,.77); }
@@ -162,3 +160,25 @@ html[data-arrival] { background:var(--night); }
 html[data-arrival] .cover-sheet { visibility:hidden; }
 html[data-arrival] .site-head { transition:none; }
 html[data-arrival="archive"] .motion-run { visibility:hidden; }
+
+.name-kicker .personal { display: flex; align-items: baseline; gap: .95em; letter-spacing: .04em; }
+.motto { font-family: var(--sans); font-weight: 500; }
+@media (max-width: 580px) {
+  .name-kicker { align-items: flex-start; }
+  .name-kicker > i { margin-top: .63em; }
+  .name-kicker .personal {
+    flex-direction: column; gap: .18em; font-size: clamp(11px, 3vw, 12px);
+    white-space: nowrap;
+  }
+}
+.index-link, .preview-read, .deck-controls button, .deck-controls a {
+  transition: color .25s, background-color .25s, border-color .25s;
+}
+.index-symbol, .preview-read .play-symbol, .scroll-glyph {
+  transition: transform .4s var(--ease-out);
+}
+.index-link:is(:hover,:focus-visible) .index-symbol { transform: translateY(2px) scaleX(.78); }
+.enter-tapes:is(:hover,:focus-visible) .scroll-glyph { transform: translateY(4px); }
+.preview-read:is(:hover,:focus-visible) { color: #9ef9ff; border-color: #7ddfea; }
+.preview-read:is(:hover,:focus-visible) .play-symbol { transform: translateX(3px); }
+.deck-controls :is(a,button):is(:hover,:focus-visible):not(:disabled) { color: #78f8ff; }

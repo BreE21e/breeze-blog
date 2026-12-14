@@ -35,6 +35,34 @@
     return [frame.w/2+wx*k,frame.h/2-wy*k,wz];
   }
 
+  // Project the corners of a box that includes the hubs, in camera units.
+  const corners = [-W/2, W/2].flatMap(x =>
+    [-H/2, H/2].flatMap(y => [-Z-.04, Z+.04].map(z => [x,y,z]))
+  );
+  function projectedEdge(m, direction, axis = 1) {
+    let edge = -Infinity;
+    for (const [x, y, z] of corners) {
+      const position = m[axis]*x + m[axis+4]*y + m[axis+8]*z + m[axis+12];
+      const depth = m[2]*x + m[6]*y + m[10]*z + m[14];
+      edge = Math.max(edge, direction * position * EYE / (EYE - depth));
+    }
+    return edge;
+  }
+
+  // The furthest corner travels the least per unit of vertical translation.
+  function farScale(m) {
+    const depthRadius = Math.abs(m[2])*W/2 + Math.abs(m[6])*H/2 + Math.abs(m[10])*(Z+.04);
+    return (EYE - m[14] + depthRadius) / EYE;
+  }
+
+  // Even shells that are separated in 3D can overlap in perspective.
+  function separate(upper, lower, share) {
+    const overlap = projectedEdge(lower, 1) + projectedEdge(upper, -1) + .06;
+    if (overlap <= 0) return;
+    upper[13] += overlap * share * farScale(upper);
+    lower[13] -= overlap * (1 - share) * farScale(lower);
+  }
+
   function hull(points) {
     const sorted=points.sort((a,b)=>a[0]-b[0] || a[1]-b[1]);
     function half(list) {
@@ -334,7 +362,9 @@
       const baseDpr=this.backend.lite ? Math.min(native,w<720?1.05:.82,Math.sqrt(350000/Math.max(1,w*h))) : Math.min(native,this.mode==="webgl"?1.7:1.3);
       const budget = this.mode==="canvas" ? 770000 : 2100000;
       const dpr = Math.min(baseDpr, Math.sqrt(budget/Math.max(1,w*h))) * this.quality;
-      this.f={w:Math.max(1,w),h:Math.max(1,h),dpr,unit:Math.min(w*(w<720?.295:.242),h*.34,390)};
+      const widthLimit = w * (w < 720 ? .325 : .266);
+      const heightLimit = h * (this.articles.length === 2 ? .275 : .34);
+      this.f = {w: Math.max(1,w), h: Math.max(1,h), dpr, unit: Math.min(widthLimit, heightLimit, 430)};
       const width = Math.max(1, Math.round(w*dpr)), height = Math.max(1, Math.round(h*dpr));
       if (this.canvas.width !== width) this.canvas.width = width;
       if (this.canvas.height !== height) this.canvas.height = height;
@@ -354,13 +384,56 @@
       return label;
     }
     render(pose){
-      const f=this.f,items=[], seen=new Set();
+      const f = {...this.f}, items = [], seen = new Set();
+      const pair = this.articles.length === 2;
+      const spread = pair && f.w < 720 ? .08 : .19;
       const first=Math.max(0,Math.floor(pose.slot)-2),last=Math.min(this.articles.length-1,Math.ceil(pose.slot)+2);
-      for(let i=first;i<=last;i++){
-        const d=i-pose.slot, k=Math.abs(d);if(k>2.55)continue;
-        const approach=(pose.focus || 0)*Math.max(0,1-k);
-        const x=Math.sin(d*1.72)*f.w/f.unit*.19, y=-d*1.45+pose.bob+approach*.10, z=-k*.68+approach*.72;
-        const orientation=matrix(x,y,z,1/(1+k*.12),pose.yaw+d*.70,pose.pitch+d*.115,pose.roll+d*.19);
+      // Reserve each rotated shell's vertical extent, including its raised hubs.
+      // With two articles keep both shells inside the viewport until a pick lands.
+      const pairOffset = pair ? (.5 - pose.slot) * (1 - pose.focus) : 0;
+      const rows = [];
+      for (let i = first; i <= last; i++) {
+        const d = i - pose.slot, k = Math.abs(d);
+        const approach = pose.focus * Math.max(0, 1 - k);
+        const x = (Math.sin(d * 1.72) - pairOffset) * f.w / f.unit * spread;
+        const z = -k * .68 + approach * .72;
+        const scale = .83 / (1 + k * .12);
+        const m = matrix(x, 0, z, scale, pose.yaw + d * .70, pose.pitch + d * .115, pose.roll + d * .19);
+        const half = Math.abs(m[1]) * W / 2 + Math.abs(m[5]) * H / 2 + Math.abs(m[9]) * (Z + .04);
+        const above = rows.at(-1);
+        const y = above ? above.y - Math.max(1.18, above.half + half + .10) : 0;
+        rows.push({index: i, orientation: m, half, y, z});
+      }
+      if (!rows.length) return;
+      const centerSlot = pose.slot + pairOffset;
+      const pivot = Math.floor(centerSlot) - first;
+      const fraction = centerSlot - Math.floor(centerSlot);
+      const upper = rows[pivot], lower = rows[pivot + 1] || upper;
+      const center = upper.y + (lower.y - upper.y) * fraction;
+      for (const row of rows) {
+        row.orientation[13] = row.y - center + pose.bob + pose.focus * .10;
+      }
+      // Keep the selected tape anchored and work out towards both ends.
+      if (upper !== lower) separate(upper.orientation, lower.orientation, fraction);
+      for (let i = pivot - 1; i >= 0; i--) {
+        separate(rows[i].orientation, rows[i+1].orientation, 1);
+      }
+      for (let i = pivot + 2; i < rows.length; i++) {
+        separate(rows[i-1].orientation, rows[i].orientation, 0);
+      }
+      // Fit both projected shells during rotation. Keep the same projection
+      // for drawing and picking, and release the fit as a tape moves forward.
+      if (pair && pose.focus < 1) {
+        let fit = f.unit;
+        for (const {orientation: m} of rows) {
+          const x = Math.max(projectedEdge(m, 1, 0), projectedEdge(m, -1, 0));
+          const y = Math.max(projectedEdge(m, 1), projectedEdge(m, -1));
+          fit = Math.min(fit, f.w * .47 / x, f.h * .42 / y);
+        }
+        f.unit = fit + (f.unit - fit) * pose.focus;
+      }
+      for (const {index: i, orientation, z} of rows) {
+        if (Math.abs(i - pose.slot) > 2.55) continue;
         const points=pickVertices.map(vertex=>project(orientation,vertex,f));
         const xs=points.map(pt=>pt[0]), ys=points.map(pt=>pt[1]);
         const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);

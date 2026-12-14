@@ -79,12 +79,12 @@ function Frame([string]$kind, [string]$prefix, [string]$title, [string]$descript
     Render 'base' @{
         path=$prefix; page=$kind; title=(Html $title); description=(Html $description); main=$main
         home=($prefix + 'index.html'); archive=($prefix + 'archive.html')
-        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
+        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'about') { '<script src="assets/about.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
         home_current=if ($kind -eq 'home') { 'aria-current="page"' } else { '' }
         archive_current=if ($kind -eq 'archive') { 'aria-current="page"' } else { '' }
         about_current=if ($kind -eq 'about') { 'aria-current="page"' } else { '' }
         search_icon=$icon
-        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
+        preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'about') { '<link rel="preload" as="image" href="assets/dive.jpg" media="(prefers-reduced-motion: no-preference)"><link rel="stylesheet" href="assets/about.css">' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
     }
 }
 
@@ -125,7 +125,7 @@ try {
     $homeMarkup = Render 'home' @{ archive_markup=$archiveMarkup }
     $archivePage = '<main id="main">' + $archiveMarkup + '</main>'
     Write-Page (Join-Path $stage 'archive.html') (Frame 'archive' '' '文章归档 · BreE2e手记' '按分类浏览全部文章。' $archivePage)
-    Write-Page (Join-Path $stage 'index.html') (Frame 'home' '' 'BreE2e手记' '记录学习过程、心得与反思的中文个人博客。' $homeMarkup)
+    Write-Page (Join-Path $stage 'index.html') (Frame 'home' '' 'BreE2e手记' 'Beneath the Surface. 潜入表象之下。记录学习过程、心得与反思。' $homeMarkup)
     Write-Page (Join-Path $stage 'about.html') (Frame 'about' '' '关于 · BreE2e手记' '关于 BreE2e 的中文个人博客。' (Render 'about' @{}))
     for ($i=0; $i -lt $notes.Count; $i++) {
         $n=$notes[$i]

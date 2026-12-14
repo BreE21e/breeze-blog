@@ -15,7 +15,6 @@
   const dialog = find(".tape-preview");
   const prev = find(".tape-prev");
   const next = find(".tape-next");
-  const soundToggle = find(".sound-toggle");
   const records = Array.isArray(window.BREE2E_TAPES) ? window.BREE2E_TAPES : [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n));
@@ -64,29 +63,6 @@
       stopIntro = () => {};
     };
   }
-
-  let audio;
-  let sound = true;
-  try { sound = localStorage.getItem("bree2e-tape-sound") !== "off"; } catch {}
-  function updateSound() {
-    soundToggle.setAttribute("aria-pressed", String(sound));
-    soundToggle.querySelector("span").textContent = sound ? "声音开" : "声音关";
-  }
-  function clickSound() {
-    if (!sound) return;
-    if (!audio) { audio = new Audio("assets/tape-click.wav"); audio.volume = .70; }
-    audio.currentTime = 0;
-    const play = audio.play();
-    if (play) play.catch(() => {});
-  }
-  soundToggle.addEventListener("click", () => {
-    sound = !sound;
-    try { localStorage.setItem("bree2e-tape-sound", sound ? "on" : "off"); } catch {}
-    updateSound();
-    if (sound) clickSound();
-    else if (audio) audio.pause();
-  });
-  updateSound();
 
   let stage, stageFailed = false, selectIndex = 0, slot = 0;
   let top = 0, headerHeight = 0, travel = 1, width = 0, height = 0;
@@ -150,7 +126,6 @@
     warmCover(index);
     previewImage.src="assets/"+(record.preview || record.art);
     previewImage.decode?.().catch(()=>{});
-    clickSound();
     pending={index,since:performance.now(),duration:reduced.matches || stageFailed ? 0 : 420+Math.min(2,Math.abs(index-slot))*95,
       slot,yaw:viewYaw,pitch:viewPitch,roll:viewRoll,focus,landed:false};
     deck.setAttribute("aria-busy","true");

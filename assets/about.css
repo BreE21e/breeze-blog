@@ -1,0 +1,226 @@
+:root {
+  --aqua: #59fbff;
+  --ease: var(--ease-out);
+  background: #000bad;
+}
+.stage { color: #fff; line-height: normal; }
+.stage a:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.stage ::selection { background: #70fffb; color: var(--marine); }
+.page-about .site-footer { display: none; }
+.page-about .site-head { position: absolute; inset: 0 0 auto; background: transparent; }
+.contacts,.role { display: flex; align-items: center; }
+.contacts a { position: relative; display: inline-flex; align-items: center; min-height: 42px; }
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(#04faff, #07cfff 13%, #008bfc 23%, #004bc3 48%, #001bb6 78%, #000bad);
+}
+.sea, .foam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.sea {
+  top: -1.2%;
+  left: -1%;
+  width: 102%;
+  height: 102.4%;
+  will-change: transform;
+}
+.sea video { display: block; width: 100%; height: 100%; object-fit: fill }
+.dive-film {
+  position: absolute;
+  inset: 0;
+  /* A CSS fallback lets the decoder paint frame zero before playback. */
+  background: #fafafa url("dive.jpg") center / 100% 100% no-repeat;
+}
+[data-dive="loading"] .dive-film { display: block !important; }
+/* Rasterize the text and bubbles before playback, including on browsers
+   that skip painting fully transparent layers. */
+[data-dive] :is(.profile, .foam) {
+  opacity: .004;
+  pointer-events: none;
+  will-change: opacity;
+}
+[data-dive] .profile :is(h1, .role span, .words span, .contacts) {
+  will-change: transform, opacity;
+}
+[data-dive] .profile *, [data-dive] .role::before { animation-play-state: paused; }
+html:not([data-dive]) .page-about .foam {
+  animation: surface-in .6s var(--ease) backwards;
+}
+@keyframes surface-in { from { opacity: 0; } }
+.foam { z-index: -1; overflow: hidden }
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 32% 19%, rgba(213,255,255,.9) 0 5%, transparent 12%),
+              radial-gradient(circle at 45% 42%, transparent 42%, rgba(64,222,255,.65) 73%);
+  box-shadow: inset 1px 1px 1px #9fffffa6;
+  animation: rise linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes rise {
+  0% { transform: translate3d(0,0,0); opacity: 0 }
+  12%, 83% { opacity: var(--alpha) }
+  35% { transform: translate3d(15px,-36vh,0) }
+  68% { transform: translate3d(-9px,-70vh,0) }
+  100% { transform: translate3d(14px,-105vh,0); opacity: 0 }
+}
+.profile {
+  width: 45%;
+  margin-left: 53%;
+  padding-block: max(104px, 14vh) max(62px, 8vh);
+  position: relative;
+}
+h1 {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: min(10.8vw, 21vh);
+  font-weight: 700;
+  letter-spacing: -.049em;
+  line-height: 1;
+  margin-left: -.065em;
+  width: max-content;
+  animation: name-in 1.12s .05s var(--ease) backwards;
+}
+.role {
+  color: var(--aqua);
+  margin-top: clamp(12px, 1.4vw, 30px);
+  gap: 1.15em;
+  font-size: clamp(13px, 1.07vw, 24px);
+  font-weight: 700;
+  letter-spacing: .31em;
+}
+.role::before {
+  content: "";
+  width: clamp(44px, 4.4vw, 98px);
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  animation: line-in .7s .35s var(--ease) backwards;
+}
+.role span { animation: appear .95s .52s var(--ease) backwards }
+.words {
+  margin-top: clamp(30px, 5.6vh, 92px);
+  font-size: clamp(19px, 1.65vw, 40px);
+  font-weight: 500;
+  line-height: 1.82;
+  letter-spacing: .08em;
+}
+.words span { display: block; width: max-content; animation: appear 1s .66s var(--ease) backwards }
+.words span + span { animation-delay: .79s }
+.contacts {
+  margin-top: clamp(26px, 4.5vh, 74px);
+  gap: clamp(32px, 3.35vw, 74px);
+  font-size: clamp(17px, 1.34vw, 32px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  animation: appear .9s .94s var(--ease) backwards;
+}
+.contacts a { gap: .6em }
+.contacts i {
+  display: block;
+  width: .64em;
+  height: .64em;
+  position: relative;
+  border-top: .1em solid;
+  border-right: .1em solid;
+  transition: transform .45s var(--ease), color .25s;
+}
+.contacts i::before {
+  position: absolute;
+  content: "";
+  width: .85em;
+  height: .104em;
+  top: -.06em;
+  right: -.05em;
+  transform-origin: right;
+  transform: rotate(-45deg);
+  background: currentColor;
+}
+.contacts a::after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .4s var(--ease);
+  background: var(--aqua);
+}
+.contacts a:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left }
+.contacts a:is(:hover, :focus-visible) i { transform: translate(4px,-4px); color: var(--aqua) }
+@keyframes name-in {
+  from { clip-path: inset(-10% 100% -10% -5%); transform: translateX(-.12em); opacity: 0 }
+  to { clip-path: inset(-10% -5% -10% -5%); transform: none; opacity: 1 }
+}
+@keyframes line-in { from { transform: scaleX(0) } }
+@keyframes appear { from { transform: translateY(18px); opacity: 0 } }
+@media (min-aspect-ratio: 2/1) {
+  .sea { width: 203vh; mask-image: linear-gradient(to left,transparent,#000 35%) }
+  .profile { margin-left: 51% }
+}
+@media (max-aspect-ratio: 3/2) {
+  .sea { width: min(153vh, 124vw); left: max(-10vw,calc(42vw - 65vh)) }
+  .profile { margin-left: 51% }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .profile { padding-block: 75px 24px }
+  .role { margin-top: 8px; font-size: 11px }
+  .words { margin-top: 5vh; font-size: clamp(15px, 2.35vw, 19px); line-height: 1.66 }
+  .contacts { margin-top: 3vh; font-size: 16px }
+}
+@media (max-aspect-ratio: 11/10) {
+  .stage {
+    --surface-height: min(52svh, 121vw);
+    align-items: flex-start;
+    background: linear-gradient(#0056d0, #000cb0 var(--surface-height), #001697 100%);
+  }
+  .sea {
+    top: -1%;
+    height: calc(var(--surface-height) + 1%);
+    width: max(116vw, calc(var(--surface-height) * 1.72));
+    left: min(-10vw, calc(var(--surface-height) * -.16));
+  }
+  /* Fade just the bottom edge without masking every full video frame. */
+  .sea::after {
+    content: "";
+    position: absolute;
+    inset: 97% 0 0;
+    background: linear-gradient(transparent, #000cb0);
+  }
+  .profile {
+    padding: calc(var(--surface-height) + 1.7svh) 0 max(2svh,env(safe-area-inset-bottom));
+    margin: 0 auto;
+    width: 80%;
+  }
+  h1 { font-size: min(24.6vw, 12svh) }
+  .role { margin-top: 1.6vh; font-size: clamp(12px, 2.9vw, 17px) }
+  .words { margin-top: 4.3svh; font-size: clamp(16px, min(4.6vw, 3.15svh), 26px) }
+  .contacts { margin-top: 3.6svh; font-size: clamp(15px, 4.35vw, 24px); gap: clamp(14px, 5.3vw, 46px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile *, .role::before { animation: none !important }
+  .foam { display: none }
+  * { transition: none !important }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 650px) {
+  .contacts { flex-wrap: wrap; }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .contacts { gap: 3.3vw; font-size: 15px; }
+}
+@media (max-width: 360px) {
+  .contacts a { gap: .35em; }
+  .contacts { font-size: 14px; gap: 4.5vw; }
+}

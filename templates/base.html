@@ -10,6 +10,11 @@
     (() => {
       const root=document.documentElement;
       if (root.dataset.page==="archive") root.classList.add("head-dark");
+      if (root.dataset.page==="about" && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+          performance.getEntriesByType("navigation")[0]?.type!=="back_forward") {
+        root.dataset.dive="loading";
+        setTimeout(()=>{ delete root.dataset.dive; }, 2600);
+      }
       if (root.dataset.page==="post" && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("read-intro");
         setTimeout(()=>{if(!root.classList.contains("lines-ready"))root.classList.remove("read-intro");},1800);
@@ -38,7 +43,8 @@
     <div class="head-inner">
       <a class="brand" href="$home" aria-label="BreE2e手记首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>BreE2e手记</span></a>
       <div class="head-right">
-        <nav class="primary-nav" aria-label="主导航">
+        <button class="nav-toggle" type="button" aria-label="导航菜单" aria-controls="navigation" aria-expanded="false" hidden><span></span></button>
+        <nav id="navigation" class="primary-nav" aria-label="主导航">
           <a class="nav-home" href="$home" $home_current>首页</a>
           <a class="nav-archive" href="$archive" $archive_current>文章归档</a>
           <a class="nav-about" href="${path}about.html" $about_current>关于</a>
