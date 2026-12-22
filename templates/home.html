@@ -17,33 +17,22 @@
           <p class="reveal-window"><span class="lift note-text">记下今天想通的问题，也留下走过的弯路。<br>过一阵再读，看看自己的想法变了多少。</span></p>
         </div>
         <div class="summit-action"><i class="action-guide" aria-hidden="true"></i><div class="reveal-window"><a class="index-link lift" href="#archive"><span class="index-symbol" aria-hidden="true"></span>浏览文章</a></div></div>
-        <div class="cover-bottom"><a class="enter-tapes" href="#archive"><i class="scroll-glyph" aria-hidden="true"></i>向下滚动</a></div>
+        <div class="cover-bottom"><a class="enter-gallery" href="#archive"><i class="scroll-glyph" aria-hidden="true"></i>向下滚动</a></div>
       </section>
 
-      <section class="tape-space" aria-labelledby="tape-heading" hidden>
-        <div class="tape-environment">
-          <div class="orbit-lines" aria-hidden="true"><i></i><i></i></div>
-          <canvas class="tape-canvas" aria-hidden="true"></canvas>
-          <div class="tape-hits" role="group" aria-label="选择文章磁带"></div>
-        </div>
-        <div class="deck-heading"><span class="deck-rule" aria-hidden="true"></span><h2 id="tape-heading">文章磁带</h2></div>
-        <div class="deck-count" aria-live="polite"></div>
-        <div class="deck-bar">
-          <div class="deck-hint"><i class="drag-glyph" aria-hidden="true"></i><span>拖动旋转 · 点击预览</span></div>
-          <div class="deck-controls"><div class="deck-stepper" hidden><button class="tape-prev" type="button" aria-label="上一盘磁带">上一盘</button><button class="tape-next" type="button" aria-label="下一盘磁带">下一盘</button></div><a href="#archive">文章目录</a></div>
+      <section class="gallery" aria-label="文章选读" hidden>
+        <div class="features">
+          <div class="feature-light" aria-hidden="true"></div>
+          <div class="feature-info" aria-live="polite" aria-atomic="true"></div>
+          <a class="read-more" href="#archive">
+            <span>阅读全文</span>
+            <svg viewBox="0 0 38 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h33M25 2l10 10-10 10"/></svg>
+          </a>
+          <div class="photo-stack" role="group" aria-label="选择文章，可左右滑动或按左右方向键"></div>
         </div>
       </section>
     </div>
-    <span class="gallery-anchor" id="tape-gallery" aria-hidden="true"></span>
+    <span class="gallery-anchor" id="gallery" aria-hidden="true"></span>
   </div>
-
-  <dialog class="tape-preview" aria-labelledby="preview-title">
-    <div class="preview-shell">
-      <div class="preview-visual" aria-hidden="true"><img class="preview-image" alt="" decoding="async"><i></i><i></i></div>
-      <div class="preview-content"><div class="preview-meta"><span class="preview-category"></span><span class="preview-date"></span></div><h2 id="preview-title"></h2><p class="preview-summary"></p><a class="preview-read" href="#archive"><span class="play-symbol" aria-hidden="true"></span>阅读全文</a></div>
-      <button class="preview-close" type="button" aria-label="关闭文章预览" autofocus>×</button>
-    </div>
-  </dialog>
-
   $archive_markup
 </main>

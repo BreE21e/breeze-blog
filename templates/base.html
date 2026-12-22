@@ -9,7 +9,6 @@
   <script>
     (() => {
       const root=document.documentElement;
-      if (root.dataset.page==="archive") root.classList.add("head-dark");
       if (matchMedia("(max-width: 900px), (pointer: coarse)").matches) {
         root.classList.add("compact-video");
       }
@@ -26,9 +25,9 @@
       }
       if (root.dataset.page==="home") {
         const back=performance.getEntriesByType("navigation")[0]?.type==="back_forward";
-        const anchor=location.hash==="#archive" ? "archive" : location.hash==="#tape-gallery" ? "tapes" : "";
+        const anchor=location.hash==="#archive" ? "archive" : location.hash==="#gallery" ? "gallery" : "";
         const view=(back && history.state?.journalReturn?.view) || anchor;
-        if (view==="archive" || view==="tapes") {
+        if (view==="archive" || view==="gallery") {
           root.dataset.arrival=view;root.classList.add("head-dark");
           setTimeout(()=>{delete root.dataset.arrival;},2800);
         }
@@ -51,7 +50,7 @@
         <button class="nav-toggle" type="button" aria-label="导航菜单" aria-controls="navigation" aria-expanded="false" hidden><span></span></button>
         <nav id="navigation" class="primary-nav" aria-label="主导航">
           <a class="nav-home" href="$home" $home_current>首页</a>
-          <a class="nav-archive" href="$archive" $archive_current>文章归档</a>
+          <a class="nav-archive" href="$archive">文章归档</a>
           <a class="nav-about" href="${path}about.html" $about_current>关于</a>
         </nav>
         <button class="search-open" type="button" aria-label="搜索文章" aria-haspopup="dialog">$search_icon<span>搜索</span><kbd>⌘ K</kbd></button>

@@ -1,7 +1,15 @@
 <main id="main" class="stage">
   <div class="sea" aria-hidden="true">
-    <video class="tide" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" poster="assets/tide.jpg" data-src="assets/tide.mp4" data-mobile="assets/tide-mobile.mp4"></video>
+    <video class="tide" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-src="assets/tide.mp4" data-mobile="assets/tide-mobile.mp4"></video>
     <video class="dive-film" hidden muted playsinline webkit-playsinline disablepictureinpicture preload="none" data-src="assets/dive.mp4" data-mobile="assets/dive-mobile.mp4"></video>
+    <script>
+      // Begin buffering the selected intro while the rest of the page is still parsing.
+      if (document.documentElement.dataset.dive) {
+        const intro = document.querySelector(".dive-film");
+        intro.preload = "auto";
+        intro.src = document.documentElement.classList.contains("compact-video") ? intro.dataset.mobile : intro.dataset.src;
+      }
+    </script>
   </div>
   <button class="resume-video" type="button" hidden>轻触播放动画</button>
   <div class="foam" aria-hidden="true"></div>

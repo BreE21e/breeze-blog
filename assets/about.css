@@ -34,6 +34,9 @@
   will-change: transform;
 }
 .sea video { display: block; width: 100%; height: 100%; object-fit: fill }
+html:not([data-dive]) .tide:not([src]):has(+ .dive-film[hidden]), .sea.playback-error .tide {
+  background: url("tide.jpg") center / 100% 100% no-repeat;
+}
 .dive-film {
   position: absolute;
   inset: 0;

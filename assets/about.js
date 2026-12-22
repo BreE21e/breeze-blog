@@ -81,12 +81,7 @@
     video.src = compact ? video.dataset.mobile : video.dataset.src;
   }
 
-  // Desktop ends on loop frame 119 at 120 fps. The mobile loop is already
-  // cut at this seam so a phone never has to seek before its first frame.
-  film.addEventListener('loadedmetadata', () => {
-    if (!compact) film.currentTime = 1;
-  });
-
+  // Both loops now start at the last underwater pose, with no initial seek.
   function onFrame(time) {
     if (active !== dive) return;
     if (time >= .3 && root.dataset.dive) revealProfile();
@@ -101,6 +96,7 @@
 
   function offerRetry() {
     revealProfile();
+    sea.classList.add('playback-error');
     dive.hidden = true;
     resume.hidden = false;
   }
@@ -108,6 +104,7 @@
   function playActive() {
     if (document.hidden || reduceMotion.matches) return;
     const video = active;
+    sea.classList.remove('playback-error');
     resume.hidden = true;
     if (video === dive) dive.hidden = false;
     loadSource(video);
@@ -172,7 +169,7 @@
   if (root.dataset.dive) {
     root.dataset.dive = 'pending';
     // A slow connection may delay the profile, never discard the intro.
-    revealTimer = setTimeout(revealProfile, 3500);
+    revealTimer = setTimeout(revealProfile, 1100);
   }
   if (dive.requestVideoFrameCallback) dive.requestVideoFrameCallback(afterSplash);
   reduceMotion.addEventListener('change', syncPlayback);

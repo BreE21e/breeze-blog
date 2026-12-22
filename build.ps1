@@ -78,10 +78,9 @@ function Frame([string]$kind, [string]$prefix, [string]$title, [string]$descript
     $icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
     $markup = Render 'base' @{
         path=$prefix; page=$kind; title=(Html $title); description=(Html $description); main=$main
-        home=($prefix + 'index.html'); archive=($prefix + 'archive.html')
-        home_scripts=if ($kind -eq 'home') { '<script src="assets/cassette-renderer.js" defer></script><script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
+        home=($prefix + 'index.html'); archive=if ($kind -eq 'home') { '#archive' } else { $prefix + 'index.html#archive' }
+        home_scripts=if ($kind -eq 'home') { '<script src="assets/cover-motion.js" defer></script>' } elseif ($kind -eq 'post') { '<script src="../assets/post-motion.js" defer></script>' } else { '' }
         home_current=if ($kind -eq 'home') { 'aria-current="page"' } else { '' }
-        archive_current=if ($kind -eq 'archive') { 'aria-current="page"' } else { '' }
         about_current=if ($kind -eq 'about') { 'aria-current="page"' } else { '' }
         search_icon=$icon
         preload=if ($kind -eq 'home') { '<link rel="preload" as="image" href="assets/summit-screen.webp" type="image/webp"><link rel="stylesheet" href="assets/cover-motion.css">' } elseif ($kind -eq 'about') { '<link rel="preload" as="image" fetchpriority="high" href="assets/dive.jpg" media="(prefers-reduced-motion: no-preference)"><link rel="stylesheet" href="assets/about.css"><script src="assets/about.js" defer></script>' } elseif ($kind -eq 'post') { '<link rel="stylesheet" href="../assets/post-motion.css">' } else { '' }
@@ -129,8 +128,8 @@ try {
         count=('{0:D2}' -f $notes.Count); rows=($rows -join [Environment]::NewLine); filters=($filters -join '')
     }
     $homeMarkup = Render 'home' @{ archive_markup=$archiveMarkup }
-    $archivePage = '<main id="main">' + $archiveMarkup + '</main>'
-    Write-Page (Join-Path $stage 'archive.html') (Frame 'archive' '' '文章归档 · BreE2e手记' '按分类浏览全部文章。' $archivePage)
+    # Existing bookmarks should land on the same scrollable home page as the navigation link.
+    Write-Page (Join-Path $stage 'archive.html') '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>文章归档 · BreE2e手记</title><meta http-equiv="refresh" content="0;url=index.html#archive"><a href="index.html#archive">文章归档</a></html>'
     Write-Page (Join-Path $stage 'index.html') (Frame 'home' '' 'BreE2e手记' 'Beneath the Surface. 潜入表象之下。记录学习过程、心得与反思。' $homeMarkup)
     Write-Page (Join-Path $stage 'about.html') (Frame 'about' '' '关于 · BreE2e手记' '关于 BreE2e 的中文个人博客。' (Render 'about' @{}))
     for ($i=0; $i -lt $notes.Count; $i++) {
@@ -156,9 +155,9 @@ try {
     }
     $catalog = @($notes | Select-Object title,summary,category,url,art,preview,date)
     $json = ConvertTo-Json -InputObject $catalog -Compress -Depth 3 -EscapeHandling EscapeHtml
-    # The tape gallery only contains published content. Search and archive keep their example fallback.
-    $tapes = if ($isDemo) { '[]' } else { 'window.BREEZE_CATALOG' }
-    Write-Page (Join-Path $stage 'assets/catalog.js') ('window.BREEZE_CATALOG = ' + $json + ';' + [Environment]::NewLine + 'window.BREE2E_TAPES = ' + $tapes + ';')
+    # The gallery features the three newest posts. The archive and search use the full catalog.
+    $gallery = if ($isDemo) { '[]' } else { 'window.BREEZE_CATALOG.slice(0, 3)' }
+    Write-Page (Join-Path $stage 'assets/catalog.js') ('window.BREEZE_CATALOG = ' + $json + ';' + [Environment]::NewLine + 'window.BREEZE_GALLERY = ' + $gallery + ';')
     Write-Page (Join-Path $stage '.nojekyll') ''
     if (Test-Path -LiteralPath $destination) { Move-Item -LiteralPath $destination -Destination $backup }
     try { Move-Item -LiteralPath $stage -Destination $destination }
